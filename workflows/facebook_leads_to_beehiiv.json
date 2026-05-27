@@ -1,0 +1,278 @@
+{
+  "name": "Facebook Leads to Beehiiv",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "facebook-lead",
+        "responseMode": "onReceived",
+        "responseData": "firstEntryJson",
+        "options": {}
+      },
+      "id": "webhook-trigger",
+      "name": "Facebook Lead Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [250, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Parse Facebook Lead Ads payload\nconst payload = $input.first().json;\n\n// Facebook sends the lead data in entry > changes > value\nlet leadData = {};\n\nif (payload.entry && payload.entry[0] && payload.entry[0].changes) {\n  for (const change of payload.entry[0].changes) {\n    if (change.field === 'leadgen') {\n      leadData = change.value;\n    }\n  }\n}\n\n// Extract form field values\n// Field names depend on your Facebook Lead Form configuration\nconst fieldData = leadData.field_data || [];\n\nlet email = '';\nlet firstName = '';\nlet lastName = '';\nlet phone = '';\nlet customFields = {};\n\nfor (const field of fieldData) {\n  const name = field.name.toLowerCase();\n  const value = field.values ? field.values[0] : '';\n  \n  if (name.includes('email')) {\n    email = value;\n  } else if (name.includes('first') && name.includes('name')) {\n    firstName = value;\n  } else if (name.includes('last') && name.includes('name')) {\n    lastName = value;\n  } else if (name.includes('full') && name.includes('name')) {\n    const parts = value.split(' ');\n    firstName = parts[0] || '';\n    lastName = parts.slice(1).join(' ') || '';\n  } else if (name.includes('phone')) {\n    phone = value;\n  } else {\n    // Store other fields for potential use\n    customFields[name] = value;\n  }\n}\n\n// Get campaign info from ad\nconst campaignName = leadData.ad_name || leadData.campaign_name || 'facebook_lead_ad';\n\nreturn {\n  json: {\n    email: email,\n    firstName: firstName,\n    lastName: lastName,\n    phone: phone,\n    leadgenId: leadData.leadgen_id,\n    formId: leadData.form_id,\n    pageId: leadData.page_id,\n    adName: leadData.ad_name,\n    campaignName: campaignName,\n    customFields: customFields,\n    createdTime: leadData.created_time,\n    rawPayload: payload\n  }\n};"
+      },
+      "id": "parse-lead",
+      "name": "Parse Lead Data",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [450, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{ $json.email !== '' }}",
+              "value2": true
+            }
+          ]
+        }
+      },
+      "id": "check-email",
+      "name": "Has Valid Email?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [650, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.beehiiv.com/v2/publications/{{ $env.BEEHIIV_PUBLICATION_ID }}/subscriptions",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "email",
+              "value": "={{ $json.email }}"
+            },
+            {
+              "name": "utm_source",
+              "value": "facebook_ads"
+            },
+            {
+              "name": "utm_medium",
+              "value": "paid"
+            },
+            {
+              "name": "utm_campaign",
+              "value": "={{ $json.campaignName }}"
+            },
+            {
+              "name": "send_welcome_email",
+              "value": "true"
+            },
+            {
+              "name": "custom_fields",
+              "value": "={{ JSON.stringify([{name: 'first_name', value: $json.firstName}, {name: 'last_name', value: $json.lastName}, {name: 'phone', value: $json.phone}, {name: 'source', value: 'facebook_lead_ad'}]) }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "create-subscriber",
+      "name": "Create Beehiiv Subscriber",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [850, 200],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "beehiiv-api",
+          "name": "Beehiiv API Key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:5050/webhook/facebook",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "email",
+              "value": "={{ $json.email }}"
+            },
+            {
+              "name": "first_name",
+              "value": "={{ $json.firstName }}"
+            },
+            {
+              "name": "last_name",
+              "value": "={{ $json.lastName }}"
+            },
+            {
+              "name": "leadgen_id",
+              "value": "={{ $json.leadgenId }}"
+            },
+            {
+              "name": "campaign_name",
+              "value": "={{ $json.campaignName }}"
+            },
+            {
+              "name": "source",
+              "value": "facebook_lead_ad"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "log-to-sqlite",
+      "name": "Log to SQLite",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [1050, 200]
+    },
+    {
+      "parameters": {
+        "values": {
+          "string": [
+            {
+              "name": "status",
+              "value": "error"
+            },
+            {
+              "name": "message",
+              "value": "No email found in lead data"
+            }
+          ]
+        }
+      },
+      "id": "no-email-response",
+      "name": "No Email Response",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 2,
+      "position": [850, 400]
+    },
+    {
+      "parameters": {
+        "values": {
+          "string": [
+            {
+              "name": "status",
+              "value": "success"
+            },
+            {
+              "name": "email",
+              "value": "={{ $json.email }}"
+            },
+            {
+              "name": "beehiiv_id",
+              "value": "={{ $('Create Beehiiv Subscriber').item.json.data.id }}"
+            }
+          ]
+        }
+      },
+      "id": "success-response",
+      "name": "Success Response",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 2,
+      "position": [1250, 200]
+    }
+  ],
+  "connections": {
+    "Facebook Lead Webhook": {
+      "main": [
+        [
+          {
+            "node": "Parse Lead Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Lead Data": {
+      "main": [
+        [
+          {
+            "node": "Has Valid Email?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has Valid Email?": {
+      "main": [
+        [
+          {
+            "node": "Create Beehiiv Subscriber",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No Email Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Beehiiv Subscriber": {
+      "main": [
+        [
+          {
+            "node": "Log to SQLite",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log to SQLite": {
+      "main": [
+        [
+          {
+            "node": "Success Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "tags": [
+    {
+      "name": "newsletter"
+    },
+    {
+      "name": "lead-generation"
+    }
+  ],
+  "triggerCount": 0,
+  "versionId": "1"
+}

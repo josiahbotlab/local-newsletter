@@ -1,0 +1,59 @@
+# Secrets
+.env
+.env.*
+!.env.example
+*.env
+config.yaml
+
+# Subscriber / contact data
+*_subscribers.csv
+subscribers-*.csv
+buyers_export.csv
+buyers_email_export.csv
+
+# Databases
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+
+# Internal-only docs
+CLAUDE.md
+
+# Archives
+*.zip
+*.tar.gz
+*.tar
+*.tgz
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+env/
+
+# Node
+node_modules/
+dist/
+build/
+.next/
+
+# Logs / runtime
+*.log
+logs/
+
+# Generated output
+data/drafts/
+data/
+
+# Editor / OS
+.DS_Store
+Thumbs.db
+.claude/
+
+# Backups
+*.bak
+*.bak.*

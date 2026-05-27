@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.cvhomeowners.newsletter-generator</string>
+
+    <key>ProgramArguments</key>
+    <array>
+        <string>/usr/bin/python3</string>
+        <string>/Users/josiahgarcia/local-newsletter/generators/newsletter.py</string>
+    </array>
+
+    <!-- Run Tuesday and Friday at 8:00 AM for 2x/week send -->
+    <key>StartCalendarInterval</key>
+    <array>
+        <!-- Tuesday (weekday 2) -->
+        <dict>
+            <key>Weekday</key>
+            <integer>2</integer>
+            <key>Hour</key>
+            <integer>8</integer>
+            <key>Minute</key>
+            <integer>0</integer>
+        </dict>
+        <!-- Friday (weekday 5) -->
+        <dict>
+            <key>Weekday</key>
+            <integer>5</integer>
+            <key>Hour</key>
+            <integer>8</integer>
+            <key>Minute</key>
+            <integer>0</integer>
+        </dict>
+    </array>
+
+    <key>StandardOutPath</key>
+    <string>/Users/josiahgarcia/local-newsletter/logs/newsletter_stdout.log</string>
+
+    <key>StandardErrorPath</key>
+    <string>/Users/josiahgarcia/local-newsletter/logs/newsletter_stderr.log</string>
+
+    <key>WorkingDirectory</key>
+    <string>/Users/josiahgarcia/local-newsletter</string>
+
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>PATH</key>
+        <string>/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+        <key>NEWSLETTER_CONFIG</key>
+        <string>/Users/josiahgarcia/local-newsletter/config.yaml</string>
+    </dict>
+
+    <key>RunAtLoad</key>
+    <false/>
+
+    <key>KeepAlive</key>
+    <false/>
+</dict>
+</plist>

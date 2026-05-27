@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.cvhomeowners.lead-processor</string>
+
+    <key>ProgramArguments</key>
+    <array>
+        <string>/usr/bin/python3</string>
+        <string>/Users/josiahgarcia/local-newsletter/scripts/process_hot_leads.py</string>
+    </array>
+
+    <!-- Run every hour -->
+    <key>StartInterval</key>
+    <integer>3600</integer>
+
+    <key>StandardOutPath</key>
+    <string>/Users/josiahgarcia/local-newsletter/logs/leads_stdout.log</string>
+
+    <key>StandardErrorPath</key>
+    <string>/Users/josiahgarcia/local-newsletter/logs/leads_stderr.log</string>
+
+    <key>WorkingDirectory</key>
+    <string>/Users/josiahgarcia/local-newsletter</string>
+
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>PATH</key>
+        <string>/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+        <key>NEWSLETTER_CONFIG</key>
+        <string>/Users/josiahgarcia/local-newsletter/config.yaml</string>
+    </dict>
+
+    <key>RunAtLoad</key>
+    <true/>
+</dict>
+</plist>

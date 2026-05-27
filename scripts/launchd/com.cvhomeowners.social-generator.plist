@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.cvhomeowners.social-generator</string>
+
+    <key>ProgramArguments</key>
+    <array>
+        <string>/usr/bin/python3</string>
+        <string>/Users/josiahgarcia/local-newsletter/generators/social.py</string>
+    </array>
+
+    <!-- Run Tuesday and Friday at 9:00 AM (after newsletter generator) -->
+    <key>StartCalendarInterval</key>
+    <array>
+        <dict>
+            <key>Weekday</key>
+            <integer>2</integer>
+            <key>Hour</key>
+            <integer>9</integer>
+            <key>Minute</key>
+            <integer>0</integer>
+        </dict>
+        <dict>
+            <key>Weekday</key>
+            <integer>5</integer>
+            <key>Hour</key>
+            <integer>9</integer>
+            <key>Minute</key>
+            <integer>0</integer>
+        </dict>
+    </array>
+
+    <key>StandardOutPath</key>
+    <string>/Users/josiahgarcia/local-newsletter/logs/social_stdout.log</string>
+
+    <key>StandardErrorPath</key>
+    <string>/Users/josiahgarcia/local-newsletter/logs/social_stderr.log</string>
+
+    <key>WorkingDirectory</key>
+    <string>/Users/josiahgarcia/local-newsletter</string>
+
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>PATH</key>
+        <string>/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+        <key>NEWSLETTER_CONFIG</key>
+        <string>/Users/josiahgarcia/local-newsletter/config.yaml</string>
+    </dict>
+
+    <key>RunAtLoad</key>
+    <false/>
+</dict>
+</plist>

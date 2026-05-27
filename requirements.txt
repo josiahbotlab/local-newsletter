@@ -1,0 +1,27 @@
+# The 559 Newsletter - Dependencies
+# Install with: pip install -r requirements.txt
+
+# Web Framework
+flask>=3.0.0
+
+# HTTP Requests
+requests>=2.31.0
+
+# Browser Automation
+playwright>=1.40.0
+
+# Configuration
+pyyaml>=6.0.1
+
+# Database (built-in, but these help)
+# sqlite3 is part of Python standard library
+
+# Optional: Google Forms survey integration
+# google-api-python-client>=2.100.0
+# google-auth>=2.23.0
+
+# Optional: For better async if needed later
+# aiohttp>=3.9.0
+
+# Optional: For template rendering in newsletter
+# jinja2>=3.1.0  # Already included with Flask

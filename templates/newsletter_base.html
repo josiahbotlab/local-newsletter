@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <title>{{ subject }}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+    <!--[if mso]>
+    <style type="text/css">
+        body, table, td {font-family: Georgia, 'Times New Roman', serif !important;}
+    </style>
+    <![endif]-->
+    <style>
+        /* Reset */
+        body, table, td, p, a, li, blockquote {
+            -webkit-text-size-adjust: 100%;
+            -ms-text-size-adjust: 100%;
+        }
+        table, td {
+            mso-table-lspace: 0pt;
+            mso-table-rspace: 0pt;
+        }
+        img {
+            -ms-interpolation-mode: bicubic;
+            border: 0;
+            outline: none;
+            text-decoration: none;
+        }
+
+        /* Base styles */
+        body {
+            margin: 0 !important;
+            padding: 0 !important;
+            background-color: #f5f0e8;
+            font-family: 'Source Sans 3', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background-color: #ffffff;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 16px rgba(0, 0, 0, 0.06);
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, #b45309 0%, #d97706 50%, #f59e0b 100%);
+            padding: 36px 24px 20px 24px;
+            text-align: center;
+        }
+
+        .header h1 {
+            color: #ffffff;
+            font-family: 'DM Serif Display', Georgia, serif;
+            font-size: 38px;
+            margin: 0;
+            font-weight: 400;
+            letter-spacing: 1px;
+        }
+
+        .location-badge {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.18);
+            color: #fef3c7;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            padding: 5px 16px;
+            border-radius: 50px;
+            margin-top: 12px;
+        }
+
+        .header-tagline {
+            color: #fbbf24;
+            font-size: 14px;
+            margin: 14px 0 0 0;
+            font-style: italic;
+        }
+
+        .date-bar {
+            background-color: #44290a;
+            color: #fbbf24;
+            text-align: center;
+            padding: 10px 24px;
+            font-size: 13px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        /* Content */
+        .content {
+            padding: 32px 28px;
+        }
+
+        /* Section styles */
+        .section {
+            margin-bottom: 32px;
+        }
+
+        .section-title {
+            font-family: 'DM Serif Display', Georgia, serif;
+            font-size: 22px;
+            color: #292524;
+            margin: 0 0 16px 0;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #e7e0d5;
+            font-weight: 400;
+        }
+
+        .section-body {
+            font-size: 16px;
+            line-height: 1.7;
+            color: #44403c;
+        }
+
+        /* Section divider */
+        .section-divider {
+            height: 1px;
+            background: linear-gradient(to right, transparent, #d6cfc4, transparent);
+            margin: 32px 0;
+            border: none;
+        }
+
+        /* Event cards */
+        .event-card {
+            background-color: #fafaf9;
+            border: 1px solid #e7e5e4;
+            padding: 16px 18px;
+            margin: 14px 0;
+            border-radius: 10px;
+        }
+
+        .event-card:first-of-type {
+            background: linear-gradient(135deg, #fffbeb, #fef3c7);
+            border: 1px solid #fde68a;
+            border-left: 4px solid #d97706;
+        }
+
+        .event-title {
+            font-weight: 600;
+            color: #78350f;
+            margin: 0 0 6px 0;
+            font-size: 16px;
+        }
+
+        .event-title a {
+            color: #78350f;
+            text-decoration: none;
+        }
+
+        .event-title a:hover {
+            text-decoration: underline;
+        }
+
+        .event-meta {
+            font-size: 13px;
+            color: #78716c;
+            margin: 0;
+        }
+
+        /* Spotlight card */
+        .spotlight-card {
+            background: linear-gradient(135deg, #fffbeb, #fef9c3);
+            border: 1px solid #fde68a;
+            border-radius: 12px;
+            padding: 24px;
+            position: relative;
+        }
+
+        .spotlight-badge {
+            display: inline-block;
+            background: #d97706;
+            color: #ffffff;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            padding: 4px 12px;
+            border-radius: 50px;
+            margin-bottom: 12px;
+        }
+
+        .spotlight-title {
+            font-family: 'DM Serif Display', Georgia, serif;
+            font-size: 20px;
+            color: #292524;
+            margin: 0 0 12px 0;
+            font-weight: 400;
+        }
+
+        .spotlight-body {
+            font-size: 16px;
+            line-height: 1.7;
+            color: #44403c;
+        }
+
+        /* Poll */
+        .poll-card {
+            border: 2px solid #d97706;
+            border-radius: 12px;
+            padding: 24px;
+            margin-top: 28px;
+            position: relative;
+        }
+
+        .poll-badge {
+            display: inline-block;
+            background: #d97706;
+            color: #ffffff;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            padding: 4px 12px;
+            border-radius: 50px;
+            margin-bottom: 12px;
+        }
+
+        .poll-question {
+            font-family: 'DM Serif Display', Georgia, serif;
+            font-weight: 400;
+            font-size: 18px;
+            color: #292524;
+            margin: 0 0 16px 0;
+        }
+
+        .poll-options {
+            font-size: 14px;
+            color: #44403c;
+            margin: 0;
+        }
+
+        .poll-pill {
+            display: inline-block;
+            background-color: #fffbeb;
+            border: 1px solid #fbbf24;
+            color: #92400e;
+            padding: 6px 16px;
+            border-radius: 50px;
+            font-size: 14px;
+            font-weight: 600;
+            margin: 4px 4px 4px 0;
+        }
+
+        /* Sponsor */
+        .sponsor-banner {
+            background-color: #fafaf9;
+            border: 1px solid #e7e5e4;
+            padding: 20px;
+            margin: 24px 0;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .sponsor-label {
+            font-size: 10px;
+            color: #a8a29e;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin: 0 0 10px 0;
+        }
+
+        .cta-button {
+            display: inline-block;
+            background-color: #d97706;
+            color: #ffffff !important;
+            padding: 12px 28px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            margin-top: 12px;
+        }
+
+        /* Footer */
+        .footer {
+            background-color: #292524;
+            padding: 28px 24px;
+            text-align: center;
+        }
+
+        .footer p {
+            font-size: 13px;
+            color: #a8a29e;
+            margin: 6px 0;
+            line-height: 1.6;
+        }
+
+        .footer a {
+            color: #fbbf24;
+            text-decoration: none;
+        }
+
+        .footer a:hover {
+            text-decoration: underline;
+        }
+
+        .footer-brand {
+            color: #fbbf24 !important;
+            font-family: 'DM Serif Display', Georgia, serif;
+            font-size: 18px;
+            margin-bottom: 8px !important;
+        }
+
+        /* Responsive */
+        @media only screen and (max-width: 620px) {
+            .container {
+                width: 100% !important;
+                border-radius: 0 !important;
+            }
+            .content {
+                padding: 24px 18px !important;
+            }
+            .header {
+                padding: 28px 18px 16px 18px !important;
+            }
+            .header h1 {
+                font-size: 32px !important;
+            }
+            .section-title {
+                font-size: 20px !important;
+            }
+            .event-card {
+                padding: 14px !important;
+            }
+            .spotlight-card {
+                padding: 18px !important;
+            }
+            .poll-card {
+                padding: 18px !important;
+            }
+            .footer {
+                padding: 24px 18px !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <center>
+        <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%">
+            <tr>
+                <td style="padding: 20px 0;">
+                    <div class="container">
+                        <!-- Header -->
+                        <div class="header">
+                            <h1>The 559</h1>
+                            <div class="location-badge">Fresno &bull; Clovis &bull; Central Valley</div>
+                            <p class="header-tagline">Your weekly guide to what's happening in the 559</p>
+                        </div>
+
+                        <!-- Date Bar -->
+                        <div class="date-bar">
+                            {{ date_display }}
+                        </div>
+
+                        <!-- Hero Image -->
+                        {% if section_images and section_images.header %}
+                        <img src="{{ section_images.header }}" alt="The 559" style="width:100%; max-height:250px; object-fit:cover; display:block;">
+                        {% endif %}
+
+                        <!-- Content -->
+                        <div class="content">
+                            <!-- This Week in the 559 -->
+                            {% if this_week %}
+                            <div class="section">
+                                <h2 class="section-title">&#x1F4C5; This Week in the 559</h2>
+                                {% if section_images and section_images.this_week %}
+                                <img src="{{ section_images.this_week }}" alt="This Week in the 559" style="width:100%; max-height:200px; object-fit:cover; border-radius:8px; margin-bottom:16px; display:block;">
+                                {% endif %}
+                                <div class="section-body">
+                                    <p>{{ this_week.intro }}</p>
+                                    {% for event in this_week.events %}
+                                    <div class="event-card">
+                                        {% if event.url %}
+                                        <p class="event-title"><a href="{{ event.url }}">{{ event.title }}</a></p>
+                                        {% else %}
+                                        <p class="event-title">{{ event.title }}</p>
+                                        {% endif %}
+                                        <p class="event-meta">{% if event.date %}{{ event.date }} &bull; {% endif %}{{ event.location }}</p>
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                            <hr class="section-divider">
+                            {% endif %}
+
+                            <!-- Eats & Drinks -->
+                            {% if eats_drinks %}
+                            <div class="section">
+                                <h2 class="section-title">&#x1F37D;&#xFE0F; Eats &amp; Drinks</h2>
+                                {% if section_images and section_images.eats_drinks %}
+                                <img src="{{ section_images.eats_drinks }}" alt="Eats and Drinks" style="width:100%; max-height:200px; object-fit:cover; border-radius:8px; margin-bottom:16px; display:block;">
+                                {% endif %}
+                                <div class="section-body">
+                                    {{ eats_drinks.body }}
+                                </div>
+                            </div>
+                            <hr class="section-divider">
+                            {% endif %}
+
+                            <!-- Sponsor Banner (if active) -->
+                            {% if sponsor %}
+                            <div class="sponsor-banner">
+                                <p class="sponsor-label">Sponsored by</p>
+                                <p><strong>{{ sponsor.name }}</strong></p>
+                                <p>{{ sponsor.message }}</p>
+                                <a href="{{ sponsor.url }}" class="cta-button">Learn More</a>
+                            </div>
+                            {% endif %}
+
+                            <!-- Around Town -->
+                            {% if around_town %}
+                            <div class="section">
+                                <h2 class="section-title">&#x1F4CD; Around Town</h2>
+                                {% if section_images and section_images.around_town %}
+                                <img src="{{ section_images.around_town }}" alt="Around Town" style="width:100%; max-height:200px; object-fit:cover; border-radius:8px; margin-bottom:16px; display:block;">
+                                {% endif %}
+                                <div class="section-body">
+                                    {{ around_town.body }}
+                                </div>
+                            </div>
+                            <hr class="section-divider">
+                            {% endif %}
+
+                            <!-- 559 Spotlight -->
+                            {% if spotlight %}
+                            <div class="section">
+                                {% if section_images and section_images.spotlight %}
+                                <img src="{{ section_images.spotlight }}" alt="559 Spotlight" style="width:100%; max-height:200px; object-fit:cover; border-radius:8px; margin-bottom:16px; display:block;">
+                                {% endif %}
+                                <div class="spotlight-card">
+                                    <span class="spotlight-badge">559 Spotlight</span>
+                                    <h2 class="spotlight-title">&#x2728; {{ spotlight.title }}</h2>
+                                    <div class="spotlight-body">
+                                        {{ spotlight.body }}
+                                    </div>
+                                </div>
+                            </div>
+                            <hr class="section-divider">
+                            {% endif %}
+
+                            <!-- Poll -->
+                            {% if poll %}
+                            <div class="poll-card">
+                                <span class="poll-badge">Community Poll</span>
+                                <p class="poll-question">&#x1F4CA; {{ poll.question }}</p>
+                                <div class="poll-options">
+                                    <p style="margin: 0 0 8px 0; color: #78716c; font-size: 13px;">Reply with your answer:</p>
+                                    {% for option in poll.options %}
+                                    <span class="poll-pill">{{ option }}</span>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Footer -->
+                        <div class="footer">
+                            <p class="footer-brand">The 559</p>
+                            <p>You're getting this because you subscribed to The 559.</p>
+                            <p>Questions? Just hit reply &mdash; we read every email!</p>
+                            <p style="margin-top: 14px;">
+                                <a href="{{ unsubscribe_url }}">Unsubscribe</a> &nbsp;&bull;&nbsp;
+                                <a href="{{ preferences_url }}">Update Preferences</a>
+                            </p>
+                            {% if section_images and (section_images.header or section_images.this_week or section_images.eats_drinks or section_images.around_town or section_images.spotlight) %}
+                            <p style="margin-top: 12px; font-size: 11px; color: #78716c;">
+                                Photos via <a href="https://unsplash.com" style="color: #a8a29e;">Unsplash</a>
+                            </p>
+                            {% endif %}
+                            <p style="margin-top: 16px; font-size: 11px; color: #78716c;">
+                                Fresno &bull; Clovis &bull; Central Valley, California
+                            </p>
+                        </div>
+                    </div>
+                </td>
+            </tr>
+        </table>
+    </center>
+</body>
+</html>

@@ -1,0 +1,246 @@
+{
+  "name": "Google Form Lead Scoring",
+  "nodes": [
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1ZeqsgXJW7CeJ5WFQR5pT_iXEX_WDpHrTY7IUoSS81O4",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Form Responses 1",
+          "mode": "name"
+        },
+        "event": "rowAdded",
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "sheets-trigger",
+      "name": "Google Sheets Trigger",
+      "type": "n8n-nodes-base.googleSheetsTrigger",
+      "typeVersion": 1,
+      "position": [250, 300],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "google-sheets-cred",
+          "name": "Google Sheets Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Parse Google Form response columns\n// Expected column order from Form Responses 1:\n//   0: Timestamp\n//   1: Email\n//   2: Area (Fresno / Clovis / Madera / Other)\n//   3: Own or Rent (Own / Rent)\n//   4: Years in Home\n//   5: Income Bracket\n//   6: Planning Improvements (Yes / No / Maybe)\n//   7: Improvement Types (comma-separated)\n//   8: Business Owner (Yes / No)\n//   9: Service Discovery (Referrals / Google / Social / Mailers)\n\nconst row = $input.first().json;\n\n// Google Sheets Trigger returns columns by header name or index\n// Map to named fields, handling both header-keyed and array formats\nconst fields = Object.values(row);\n\nconst timestamp = row['Timestamp'] || fields[0] || '';\nconst email = (row['Email Address'] || row['Email'] || fields[1] || '').trim().toLowerCase();\nconst area = (row['Area'] || row['What area do you live in?'] || fields[2] || '').trim().toLowerCase();\nconst ownRent = (row['Own or Rent'] || row['Do you own or rent?'] || fields[3] || '').trim().toLowerCase();\nconst yearsInHome = (row['Years in Home'] || row['How long have you lived in your home?'] || fields[4] || '').trim();\nconst incomeBracket = (row['Income'] || row['Income Bracket'] || fields[5] || '').trim();\nconst planningImprovements = (row['Planning Improvements'] || row['Are you planning any home improvements?'] || fields[6] || '').trim().toLowerCase();\nconst improvementTypes = (row['Improvement Types'] || row['What types of improvements?'] || fields[7] || '').trim().toLowerCase();\nconst isBusinessOwner = (row['Business Owner'] || row['Are you a business owner?'] || fields[8] || '').trim().toLowerCase();\nconst serviceDiscovery = (row['Service Discovery'] || row['How do you find local services?'] || fields[9] || '').trim().toLowerCase();\n\n// Normalize area\nlet normalizedArea = 'other';\nif (area.includes('fresno')) normalizedArea = 'fresno';\nelse if (area.includes('clovis')) normalizedArea = 'clovis';\nelse if (area.includes('madera')) normalizedArea = 'madera';\n\n// Normalize own/rent\nconst ownsHome = ownRent.includes('own') ? 1 : 0;\n\n// Normalize years in home\nlet normalizedYears = null;\nif (yearsInHome.includes('less') || yearsInHome.includes('<1') || yearsInHome === '0') {\n  normalizedYears = 'less_than_1';\n} else if (yearsInHome.includes('1') && (yearsInHome.includes('5') || yearsInHome.includes('to'))) {\n  normalizedYears = '1_to_5';\n} else if (yearsInHome.includes('5') || yearsInHome.includes('more') || yearsInHome.includes('+')) {\n  normalizedYears = '5_plus';\n}\n\n// Normalize planning improvements\nlet planningValue = 0; // 0=no, 1=yes, 2=maybe\nif (planningImprovements.includes('yes')) planningValue = 1;\nelse if (planningImprovements.includes('maybe')) planningValue = 2;\n\n// Parse improvement types into JSON array\nconst highValueTypes = ['hvac', 'solar', 'roofing', 'landscaping'];\nconst improvementList = improvementTypes\n  .split(/[,;]/)\n  .map(s => s.trim())\n  .filter(s => s.length > 0);\n\nconst hasHighValueImprovement = improvementList.some(imp =>\n  highValueTypes.some(hv => imp.includes(hv))\n);\n\n// Normalize business owner\nconst businessOwner = isBusinessOwner.includes('yes') ? 1 : 0;\n\n// Normalize service discovery\nlet normalizedDiscovery = null;\nif (serviceDiscovery.includes('referr')) normalizedDiscovery = 'referrals';\nelse if (serviceDiscovery.includes('google')) normalizedDiscovery = 'google';\nelse if (serviceDiscovery.includes('social')) normalizedDiscovery = 'social';\nelse if (serviceDiscovery.includes('mail')) normalizedDiscovery = 'mailers';\n\nreturn {\n  json: {\n    timestamp,\n    email,\n    area: normalizedArea,\n    ownsHome,\n    yearsInHome: normalizedYears,\n    incomeBracket,\n    planningImprovements: planningValue,\n    improvementTypes: JSON.stringify(improvementList),\n    hasHighValueImprovement,\n    isBusinessOwner: businessOwner,\n    serviceDiscovery: normalizedDiscovery\n  }\n};"
+      },
+      "id": "parse-form",
+      "name": "Parse Form Response",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [450, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Calculate lead score based on survey responses\n// Scoring weights (max possible: 85):\n//   owns_home:              +30\n//   planning_improvements:  +25 (Yes only)\n//   high_value_improvement: +20 (cap, any of: hvac, solar, roofing, landscaping)\n//   is_business_owner:      +10\n\nconst data = $input.first().json;\nlet score = 0;\nconst breakdown = [];\n\n// +30 for homeowners\nif (data.ownsHome === 1) {\n  score += 30;\n  breakdown.push('owns_home: +30');\n}\n\n// +25 for planning improvements (Yes only, not Maybe)\nif (data.planningImprovements === 1) {\n  score += 25;\n  breakdown.push('planning_improvements: +25');\n}\n\n// +20 for high-value improvement types (capped at 20 total)\nif (data.hasHighValueImprovement) {\n  score += 20;\n  breakdown.push('high_value_improvement: +20');\n}\n\n// +10 for business owners\nif (data.isBusinessOwner === 1) {\n  score += 10;\n  breakdown.push('is_business_owner: +10');\n}\n\n// Determine lead status\nlet leadStatus = 'subscriber';\nif (score >= 50) {\n  leadStatus = 'hot';\n} else if (score >= 30) {\n  leadStatus = 'warm';\n}\n\nreturn {\n  json: {\n    ...data,\n    leadScore: score,\n    leadStatus,\n    scoreBreakdown: breakdown.join(', '),\n    isHotLead: score >= 50\n  }\n};"
+      },
+      "id": "calc-score",
+      "name": "Calculate Lead Score",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [650, 300]
+    },
+    {
+      "parameters": {
+        "command": "={{ 'sqlite3 ~/local-newsletter/data/newsletter.db \"INSERT OR REPLACE INTO subscribers (email, source, survey_completed, survey_completed_at, area, owns_home, years_in_home, planning_improvements, improvement_types, is_business_owner, preferred_service_discovery, lead_score, lead_status) VALUES (' + \"'\" + $json.email + \"', 'google_form_survey', 1, datetime('now'), '\" + $json.area + \"', \" + $json.ownsHome + \", '\" + ($json.yearsInHome || '') + \"', \" + $json.planningImprovements + \", '\" + $json.improvementTypes + \"', \" + $json.isBusinessOwner + \", \" + ($json.serviceDiscovery ? \"'\" + $json.serviceDiscovery + \"'\" : 'NULL') + \", \" + $json.leadScore + \", '\" + $json.leadStatus + \"');\" + ' && sqlite3 ~/local-newsletter/data/newsletter.db \"SELECT id FROM subscribers WHERE email=' + \"'\" + $json.email + \"'\" + ';\"' }}"
+      },
+      "id": "insert-subscriber",
+      "name": "Insert Subscriber",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [850, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{ $('Calculate Lead Score').item.json.isHotLead }}",
+              "value2": true
+            }
+          ]
+        }
+      },
+      "id": "check-hot",
+      "name": "Is Hot Lead?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [1050, 300]
+    },
+    {
+      "parameters": {
+        "command": "={{ 'SUBSCRIBER_ID=$(sqlite3 ~/local-newsletter/data/newsletter.db \"SELECT id FROM subscribers WHERE email=' + \"'\" + $('Calculate Lead Score').item.json.email + \"'\" + ';\") && sqlite3 ~/local-newsletter/data/newsletter.db \"INSERT INTO hot_leads (subscriber_id, email, lead_score, service_interest, area, status) VALUES ($SUBSCRIBER_ID, ' + \"'\" + $('Calculate Lead Score').item.json.email + \"', \" + $('Calculate Lead Score').item.json.leadScore + \", '\" + $('Calculate Lead Score').item.json.improvementTypes + \"', '\" + $('Calculate Lead Score').item.json.area + \"', 'pending');\"' }}"
+      },
+      "id": "insert-hot-lead",
+      "name": "Insert Hot Lead",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [1250, 200]
+    },
+    {
+      "parameters": {
+        "values": {
+          "string": [
+            {
+              "name": "status",
+              "value": "scored"
+            },
+            {
+              "name": "leadStatus",
+              "value": "={{ $('Calculate Lead Score').item.json.leadStatus }}"
+            },
+            {
+              "name": "email",
+              "value": "={{ $('Calculate Lead Score').item.json.email }}"
+            },
+            {
+              "name": "score",
+              "value": "={{ $('Calculate Lead Score').item.json.leadScore }}"
+            }
+          ]
+        }
+      },
+      "id": "warm-cold-response",
+      "name": "Warm/Cold Lead Done",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 2,
+      "position": [1250, 400]
+    },
+    {
+      "parameters": {
+        "values": {
+          "string": [
+            {
+              "name": "status",
+              "value": "hot_lead_created"
+            },
+            {
+              "name": "email",
+              "value": "={{ $('Calculate Lead Score').item.json.email }}"
+            },
+            {
+              "name": "score",
+              "value": "={{ $('Calculate Lead Score').item.json.leadScore }}"
+            },
+            {
+              "name": "breakdown",
+              "value": "={{ $('Calculate Lead Score').item.json.scoreBreakdown }}"
+            }
+          ]
+        }
+      },
+      "id": "hot-lead-response",
+      "name": "Hot Lead Created",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 2,
+      "position": [1450, 200]
+    }
+  ],
+  "connections": {
+    "Google Sheets Trigger": {
+      "main": [
+        [
+          {
+            "node": "Parse Form Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Form Response": {
+      "main": [
+        [
+          {
+            "node": "Calculate Lead Score",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calculate Lead Score": {
+      "main": [
+        [
+          {
+            "node": "Insert Subscriber",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insert Subscriber": {
+      "main": [
+        [
+          {
+            "node": "Is Hot Lead?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Hot Lead?": {
+      "main": [
+        [
+          {
+            "node": "Insert Hot Lead",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Warm/Cold Lead Done",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insert Hot Lead": {
+      "main": [
+        [
+          {
+            "node": "Hot Lead Created",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "tags": [
+    {
+      "name": "newsletter"
+    },
+    {
+      "name": "lead-scoring"
+    },
+    {
+      "name": "google-forms"
+    }
+  ],
+  "triggerCount": 0,
+  "versionId": "1"
+}
